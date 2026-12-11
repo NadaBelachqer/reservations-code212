@@ -11,7 +11,7 @@ public record Reservation(long id, String materiel, String demandeur,
         if (demandeur == null || demandeur.isBlank()) {
             throw new IllegalArgumentException("Demandeur obligatoire");
         }
-        if (debut.isAfter(fin)) {
+        if (!debut.isBefore(fin)) {
             throw new IllegalArgumentException("Le début doit précéder la fin");
         }
     }
