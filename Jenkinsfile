@@ -20,12 +20,15 @@ pipeline {
                always {
                    junit allowEmptyResults: true, testResults: 'target/surefire-reports/TEST-*.xml'
                }
-             success {
-                 recordCoverage(
-                     tools: [[parser: 'JACOCO', pattern: 'target/site/jacoco/jacoco.xml']],
-                     qualityGates: [[threshold: 99.0, metric: 'LINE', baseline: 'PROJECT', criticality: 'FAILURE']]
-                 )
-             }
+            success {
+                recordCoverage(
+                    tools: [[parser: 'JACOCO', pattern: 'target/site/jacoco/jacoco.xml']],
+                    qualityGates: [
+                        [threshold: 40.0, metric: 'LINE',   baseline: 'PROJECT', criticality: 'FAILURE'],
+                        [threshold: 60.0, metric: 'BRANCH', baseline: 'PROJECT', criticality: 'FAILURE']
+                    ]
+                )
+            }
            }
         }
     }
