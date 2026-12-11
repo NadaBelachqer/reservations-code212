@@ -62,4 +62,18 @@ class ServiceReservationsTest {
         assertThrows(IllegalArgumentException.class, () ->
             service.reserver("CAM-01", " ", debut, debut.plusHours(1)));
     }
+
+    @Test
+    void reservationsDuMaterielExcluentLesAutresMateriels() {
+        service.reserver("CAM-01", "Equipe A", debut, debut.plusHours(1));
+        service.reserver("VR-01", "Equipe B", debut, debut.plusHours(1));
+        var resultat = service.reservationsDuMateriel("CAM-01");
+        assertEquals(1, resultat.size());
+        assertEquals("CAM-01", resultat.get(0).materiel());
+    }
+
+    @Test
+    void reservationsDuMaterielPeutEtreVide() {
+        assertTrue(service.reservationsDuMateriel("VR-01").isEmpty());
+    }
 }
