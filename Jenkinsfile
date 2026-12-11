@@ -16,11 +16,16 @@ pipeline {
             steps {
                 sh 'mvn -B clean verify'
             }
-            post {
-                always {
-                    junit allowEmptyResults: true, testResults: 'target/surefire-reports/TEST-*.xml'
-                }
-            }
+           post {
+               always {
+                   junit allowEmptyResults: true, testResults: 'target/surefire-reports/TEST-*.xml'
+               }
+               success {
+                   recordCoverage(
+                       tools: [[parser: 'JACOCO', pattern: 'target/site/jacoco/jacoco.xml']]
+                   )
+               }
+           }
         }
     }
 }
