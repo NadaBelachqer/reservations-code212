@@ -33,7 +33,7 @@ class RapportReservationsTest {
 
     @Test
     void resumeNonVide() {
-        assertEquals("2 reservation(s), 90 minutes, MOYENNE",
+        assertEquals("2 reservation, 90 minutes, MOYENNE",
                 RapportReservations.resume(List.of(res(1, 30), res(2, 60))));
     }
 
