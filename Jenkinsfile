@@ -1,60 +1,146 @@
 pipeline {
-    agent any
+    agent none
 
     options {
         skipDefaultCheckout()
+        timestamps()
+    }
+
+    environment {
+        IMAGE_JAVA17 = 'maven:3.10.3-eclipse-temurin-17-noble'
+        IMAGE_JAVA21 = 'maven:3.10.3-eclipse-temurin-21-noble'
     }
 
     stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
 
-        stage('Vérification Maven') {
-            steps {
-                sh 'mvn -B clean verify'
-            }
-            post {
-                always {
-                    junit allowEmptyResults: true, testResults: 'target/surefire-reports/TEST-*.xml'
+        stage('Tests paralleles Java 17 et Java 21') {
+            parallel {
+
+                stage('Tests Java 17') {
+                    agent { label 'linux && docker' }
+
+                    steps {
+                        checkout scm
+
+                        script {
+                            echo "Commit Java 17 : ${sh(
+                                script: 'git rev-parse HEAD',
+                                returnStdout: true
+                            ).trim()}"
+                        }
+
+                        sh '''
+                            docker run --rm \
+                              -v "$PWD:/workspace" \
+                              -w /workspace \
+                              "$IMAGE_JAVA17" \
+                              sh -c 'java -version && mvn -version && mvn -B clean verify'
+                        '''
+                    }
+
+                    post {
+                        always {
+                            junit(
+                                allowEmptyResults: true,
+                                testResults: 'target/surefire-reports/TEST-*.xml'
+                            )
+                        }
+                        success {
+                            recordCoverage(
+                                tools: [[
+                                    parser: 'JACOCO',
+                                    pattern: 'target/site/jacoco/jacoco.xml'
+                                ]],
+                                qualityGates: [
+                                    [threshold: 40.0, metric: 'LINE',
+                                     baseline: 'PROJECT', criticality: 'UNSTABLE'],
+                                    [threshold: 60.0, metric: 'BRANCH',
+                                     baseline: 'PROJECT', criticality: 'UNSTABLE']
+                                ]
+                            )
+                        }
+                    }
                 }
-                success {
-                    recordCoverage(
-                        tools: [[parser: 'JACOCO', pattern: 'target/site/jacoco/jacoco.xml']],
-                        qualityGates: [
-                            [threshold: 40.0, metric: 'LINE',   baseline: 'PROJECT', criticality: 'UNSTABLE'],
-                            [threshold: 60.0, metric: 'BRANCH', baseline: 'PROJECT', criticality: 'UNSTABLE']
-                        ]
-                    )
+
+                stage('Tests Java 21') {
+                    agent { label 'linux && docker' }
+
+                    steps {
+                        checkout scm
+
+                        script {
+                            echo "Commit Java 21 : ${sh(
+                                script: 'git rev-parse HEAD',
+                                returnStdout: true
+                            ).trim()}"
+                        }
+
+                        sh '''
+                            docker run --rm \
+                              -v "$PWD:/workspace" \
+                              -w /workspace \
+                              "$IMAGE_JAVA21" \
+                              sh -c 'java -version && mvn -version && mvn -B clean verify'
+                        '''
+                    }
+
+                    post {
+                        always {
+                            junit(
+                                allowEmptyResults: true,
+                                testResults: 'target/surefire-reports/TEST-*.xml'
+                            )
+                        }
+                    }
                 }
             }
         }
 
         stage('Qualité') {
-            when { expression { env.BRANCH_NAME == null || env.BRANCH_NAME == 'main' } }
-            stages {
-                stage('Analyse SonarQube') {
-                    steps {
-                        withSonarQubeEnv('SonarLocal') {
-                            sh 'mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar -Dsonar.projectKey=reservations -Dsonar.projectName=reservations -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
-                        }
-                    }
-                }
-                stage('Quality Gate') {
-                    steps {
-                        timeout(time: 5, unit: 'MINUTES') {
-                            waitForQualityGate abortPipeline: true
-                        }
-                    }
-                }
-                stage('Livraison démo') {
-                    steps {
-                        echo 'Livraison de démonstration : Quality Gate accepté'
-                    }
+            when {
+                expression {
+                    env.BRANCH_NAME == null || env.BRANCH_NAME == 'main'
                 }
             }
+
+            agent { label 'linux && docker' }
+
+            steps {
+                checkout scm
+
+                withSonarQubeEnv('SonarLocal') {
+                    sh '''
+                        docker run --rm \
+                          -v "$PWD:/workspace" \
+                          -w /workspace \
+                          -e SONAR_HOST_URL \
+                          -e SONAR_AUTH_TOKEN \
+                          "$IMAGE_JAVA17" \
+                          sh -c 'mvn -B clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar \
+                          -Dsonar.projectKey=reservations \
+                          -Dsonar.projectName=reservations \
+                          -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
+                    '''
+                }
+
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+
+                echo 'Livraison de démonstration : Quality Gate accepté'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline TP5 terminé avec succès.'
+        }
+        failure {
+            echo 'Échec du pipeline TP5. Consultez les logs.'
+        }
+        always {
+            echo 'Fin du pipeline.'
         }
     }
 }
