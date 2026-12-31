@@ -105,6 +105,62 @@ pipeline {
         }
 
 
+        stage('Tests séquentiels Java 17 puis Java 21') {
+            agent { label 'linux && docker' }
+
+            steps {
+                deleteDir()
+
+                sh '''
+                    git clone --branch main https://github.com/NadaBelachqer/reservations-code212.git .
+                    echo "Commit utilisé pour les tests séquentiels :"
+                    git rev-parse HEAD
+                '''
+
+                sh '''
+                    TOTAL_START=$(date +%s)
+
+                    echo "========== TESTS JAVA 17 =========="
+                    START17=$(date +%s)
+
+                    docker run --rm \
+                      --user "$(id -u):$(id -g)" \
+                      -v "$PWD:/workspace" \
+                      -w /workspace \
+                      "$IMAGE_JAVA17" \
+                      sh -c 'java -version && mvn -version && mvn -B clean verify'
+
+                    END17=$(date +%s)
+                    DURATION17=$((END17 - START17))
+                    echo "DUREE JAVA 17 : ${DURATION17} secondes"
+
+                    echo "========== TESTS JAVA 21 =========="
+                    START21=$(date +%s)
+
+                    docker run --rm \
+                      --user "$(id -u):$(id -g)" \
+                      -v "$PWD:/workspace" \
+                      -w /workspace \
+                      "$IMAGE_JAVA21" \
+                      sh -c 'java -version && mvn -version && mvn -B clean verify'
+
+                    END21=$(date +%s)
+                    DURATION21=$((END21 - START21))
+
+                    TOTAL_END=$(date +%s)
+                    TOTAL_DURATION=$((TOTAL_END - TOTAL_START))
+
+                    echo "=================================="
+                    echo "DUREE JAVA 17 : ${DURATION17} secondes"
+                    echo "DUREE JAVA 21 : ${DURATION21} secondes"
+                    echo "DUREE TOTALE SEQUENTIELLE : ${TOTAL_DURATION} secondes"
+                    echo "=================================="
+                '''
+            }
+        }
+
+
+
         stage('Qualité') {
             when {
                 expression {
