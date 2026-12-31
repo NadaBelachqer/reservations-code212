@@ -19,6 +19,7 @@ pipeline {
                     agent { label 'linux && docker' }
 
                     steps {
+                        deleteDir()
                         sh 'git clone --branch main https://github.com/NadaBelachqer/reservations-code212.git .'
 
                         script {
@@ -67,6 +68,7 @@ pipeline {
                     agent { label 'linux && docker' }
 
                     steps {
+                        deleteDir()
                         sh 'git clone --branch main https://github.com/NadaBelachqer/reservations-code212.git .'
 
 
@@ -110,6 +112,7 @@ pipeline {
             agent { label 'linux && docker' }
 
             steps {
+                deleteDir()
                 sh 'git clone --branch main https://github.com/NadaBelachqer/reservations-code212.git .'
 
                 withSonarQubeEnv('SonarLocal') {
