@@ -104,6 +104,7 @@ pipeline {
             }
         }
 
+
         stage('Qualité') {
             when {
                 expression {
@@ -115,21 +116,22 @@ pipeline {
 
             steps {
                 deleteDir()
+
                 sh 'git clone --branch main https://github.com/NadaBelachqer/reservations-code212.git .'
 
                 withSonarQubeEnv('SonarLocal') {
                     sh '''
                         docker run --rm \
-                          --user "$(id -u):$(id -g)" \
-                          -v "$PWD:/workspace" \
-                          -w /workspace \
-                          -e SONAR_HOST_URL \
-                          -e SONAR_AUTH_TOKEN \
-                          "$IMAGE_JAVA17" \
-                          sh -c 'mvn -B clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar \
-                          -Dsonar.projectKey=reservations \
-                          -Dsonar.projectName=reservations \
-                          -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
+                        --user "$(id -u):$(id -g)" \
+                        -v "$PWD:/workspace" \
+                        -w /workspace \
+                        -e SONAR_HOST_URL="$SONAR_HOST_URL" \
+                        -e SONAR_TOKEN="$SONAR_AUTH_TOKEN" \
+                        "$IMAGE_JAVA17" \
+                        sh -c 'java -version && mvn -version && mvn -B clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar \
+                        -Dsonar.projectKey=reservations \
+                        -Dsonar.projectName=reservations \
+                        -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
                     '''
                 }
 
@@ -140,6 +142,7 @@ pipeline {
                 echo 'Livraison de démonstration : Quality Gate accepté'
             }
         }
+
     }
 
     post {
