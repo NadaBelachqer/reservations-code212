@@ -125,7 +125,7 @@ pipeline {
                         --user "$(id -u):$(id -g)" \
                         -v "$PWD:/workspace" \
                         -w /workspace \
-                        -e SONAR_HOST_URL="$SONAR_HOST_URL" \
+                        -e SONAR_HOST_URL="http://host.docker.internal:9000" \
                         -e SONAR_TOKEN="$SONAR_AUTH_TOKEN" \
                         "$IMAGE_JAVA17" \
                         sh -c 'java -version && mvn -version && mvn -B clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar \
