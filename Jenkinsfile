@@ -33,10 +33,11 @@ pipeline {
 
                         sh '''
                             docker run --rm \
+                              --user "$(id -u):$(id -g)" \
                               -v "$PWD:/workspace" \
                               -w /workspace \
                               "$IMAGE_JAVA17" \
-                              sh -c 'java -version && mvn -version && mvn -B clean verify'
+                              sh -c 'id && java -version && mvn -version && mvn -B clean verify'
                         '''
                     }
 
@@ -83,10 +84,11 @@ pipeline {
 
                         sh '''
                             docker run --rm \
+                              --user "$(id -u):$(id -g)" \
                               -v "$PWD:/workspace" \
                               -w /workspace \
                               "$IMAGE_JAVA21" \
-                              sh -c 'java -version && mvn -version && mvn -B clean verify'
+                              sh -c 'id && java -version && mvn -version && mvn -B clean verify'
                         '''
                     }
 
@@ -118,6 +120,7 @@ pipeline {
                 withSonarQubeEnv('SonarLocal') {
                     sh '''
                         docker run --rm \
+                          --user "$(id -u):$(id -g)" \
                           -v "$PWD:/workspace" \
                           -w /workspace \
                           -e SONAR_HOST_URL \
