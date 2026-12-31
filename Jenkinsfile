@@ -23,10 +23,12 @@ pipeline {
                         checkout scm
 
                         script {
-                            echo "Commit Java 17 : ${sh(
+                            def commit17 = sh(
                                 script: 'git rev-parse HEAD',
                                 returnStdout: true
-                            ).trim()}"
+                            ).trim()
+
+                            echo "Commit Java 17 : ${commit17}"
                         }
 
                         sh '''
@@ -69,10 +71,12 @@ pipeline {
                         checkout scm
 
                         script {
-                            echo "Commit Java 21 : ${sh(
+                            def commit21 = sh(
                                 script: 'git rev-parse HEAD',
                                 returnStdout: true
-                            ).trim()}"
+                            ).trim()
+
+                            echo "Commit Java 21 : ${commit21}"
                         }
 
                         sh '''
