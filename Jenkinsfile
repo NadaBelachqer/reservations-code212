@@ -19,7 +19,7 @@ pipeline {
                     agent { label 'linux && docker' }
 
                     steps {
-                        checkout scm
+                        sh 'git clone --branch main https://github.com/NadaBelachqer/reservations-code212.git .'
 
                         script {
                             def commit17 = sh(
@@ -67,7 +67,8 @@ pipeline {
                     agent { label 'linux && docker' }
 
                     steps {
-                        checkout scm
+                        sh 'git clone --branch main https://github.com/NadaBelachqer/reservations-code212.git .'
+
 
                         script {
                             def commit21 = sh(
@@ -109,7 +110,7 @@ pipeline {
             agent { label 'linux && docker' }
 
             steps {
-                checkout scm
+                sh 'git clone --branch main https://github.com/NadaBelachqer/reservations-code212.git .'
 
                 withSonarQubeEnv('SonarLocal') {
                     sh '''
